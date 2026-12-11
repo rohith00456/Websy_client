@@ -8,7 +8,7 @@ import { SPRINGS, useInViewGate } from "@/lib/motion";
 export default function Trainers() {
   const sectionRef = useRef<HTMLElement | null>(null);
   const [hoveredId, setHoveredId] = useState<string | null>(null);
-  const inView = useInViewGate(sectionRef, { threshold: 0.15, once: false });
+  const inView = useInViewGate(sectionRef, { threshold: 0, once: false });
 
   return (
     <section

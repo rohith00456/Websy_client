@@ -22,7 +22,7 @@ export default function ChamferButton({
   const floodColor =
     accent === "olive" ? "#CCD5AE" : "#D4A373";
   const heightClass =
-    size === "lg" ? "h-[54px] min-w-[240px] px-7" : "h-[50px] min-w-[220px] px-6";
+    size === "lg" ? "h-[52px] w-full max-w-[260px] sm:w-auto sm:min-w-[240px] px-7" : "h-[48px] min-w-[205px] sm:min-w-[220px] px-6";
 
   const content = (
     <span

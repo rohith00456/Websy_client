@@ -9,7 +9,7 @@ import { SPRINGS, useInViewGate, useScrollProgress } from "@/lib/motion";
 export default function FinalCTA() {
   const sectionRef = useRef<HTMLElement | null>(null);
   const bgFigureRef = useRef<HTMLImageElement | null>(null);
-  const inView = useInViewGate(sectionRef, { threshold: 0.2, once: false });
+  const inView = useInViewGate(sectionRef, { threshold: 0, once: false });
 
   useScrollProgress(
     sectionRef,

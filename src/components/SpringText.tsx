@@ -40,11 +40,15 @@ export default function SpringText({
   const rootRef = useRef<HTMLDivElement | null>(null);
   const unitRefs = useRef<(HTMLSpanElement | null)[]>([]);
   const inView = useInViewGate(rootRef, {
-    rootMargin: "0px 0px -10% 0px",
+    rootMargin: "0px 0px 8% 0px",
+    threshold: 0,
     once: mode === "once",
   });
 
   const isControlled = typeof active === "boolean";
+  const gateOpenRef = useRef<boolean>(false);
+  gateOpenRef.current = isControlled ? Boolean(active) : inView;
+
   const units =
     by === "letter" ? Array.from(text) : text.split(/\s+/).filter(Boolean);
   const initialY = by === "letter" ? 0.3 : 0.35;
@@ -60,7 +64,7 @@ export default function SpringText({
       for (const span of unitRefs.current) {
         if (!span) continue;
         span.style.opacity = "1";
-        span.style.transform = "translateY(0em)";
+        span.style.transform = "translate3d(0, 0em, 0)";
       }
       return;
     }
@@ -83,7 +87,7 @@ export default function SpringText({
 
     const unsub = subscribeTicker(
       (time, dt) => {
-        const gateOpen = isControlled ? Boolean(active) : inView;
+        const gateOpen = gateOpenRef.current;
         if (gateOpen) {
           everPlayed = true;
           if (startedAt === null) startedAt = time;
@@ -134,17 +138,7 @@ export default function SpringText({
       window.removeEventListener("scroll", handleScroll);
       unsub();
     };
-  }, [
-    inView,
-    active,
-    isControlled,
-    mode,
-    delay,
-    stagger,
-    config,
-    initialY,
-    units.length,
-  ]);
+  }, [mode, delay, stagger, config, initialY, units.length]);
 
   return (
     <Tag ref={rootRef as never} className={`relative ${className}`}>
@@ -161,7 +155,7 @@ export default function SpringText({
               unitRefs.current[i] = node;
             }}
             className={`inline-block will-change-transform ${unitClassName}`}
-            style={{ opacity: 0, transform: `translateY(${initialY}em)` }}
+            style={{ opacity: 0, transform: `translate3d(0, ${initialY}em, 0)` }}
           >
             {unit === " " ? "\u00A0" : unit}
           </span>

@@ -9,7 +9,7 @@ import { SPRINGS, useInViewGate } from "@/lib/motion";
 
 export default function Philosophy() {
   const sectionRef = useRef<HTMLElement | null>(null);
-  const inView = useInViewGate(sectionRef, { threshold: 0.2, once: false });
+  const inView = useInViewGate(sectionRef, { threshold: 0, once: false });
 
   return (
     <section

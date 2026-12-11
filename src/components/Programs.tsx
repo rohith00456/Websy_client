@@ -102,7 +102,7 @@ export default function Programs() {
   const railSquareRef = useRef<HTMLDivElement | null>(null);
   const [activeProgram, setActiveProgram] = useState<ProgramItem | null>(null);
   const [hoveredId, setHoveredId] = useState<string | null>(null);
-  const headerInView = useInViewGate(sectionRef, { threshold: 0.1, once: false });
+  const headerInView = useInViewGate(sectionRef, { threshold: 0, once: false });
 
   useScrollProgress(
     sectionRef,

@@ -162,7 +162,7 @@ export function useInViewGate(
   options?: { rootMargin?: string; threshold?: number; once?: boolean }
 ): boolean {
   const [inView, setInView] = useState(false);
-  const rootMargin = options?.rootMargin ?? "0px 0px -12% 0px";
+  const rootMargin = options?.rootMargin ?? "0px 0px 8% 0px";
   const threshold = options?.threshold ?? 0;
   const once = options?.once ?? true;
 
@@ -178,6 +178,20 @@ export function useInViewGate(
       return;
     }
 
+    const checkRect = () => {
+      const rect = el.getBoundingClientRect();
+      const vh = window.innerHeight || 1;
+      const visible = rect.top < vh * 1.05 && rect.bottom > 0;
+      if (visible) {
+        setInView(true);
+      } else if (!once) {
+        setInView(false);
+      }
+      return visible;
+    };
+
+    if (checkRect() && once) return;
+
     const observer = new IntersectionObserver(
       (entries) => {
         for (const entry of entries) {
@@ -189,11 +203,15 @@ export function useInViewGate(
           }
         }
       },
-      { rootMargin, threshold }
+      { rootMargin, threshold: 0 }
     );
 
     observer.observe(el);
-    return () => observer.disconnect();
+    window.addEventListener("scroll", checkRect, { passive: true });
+    return () => {
+      observer.disconnect();
+      window.removeEventListener("scroll", checkRect);
+    };
   }, [ref, rootMargin, threshold, once]);
 
   return inView;

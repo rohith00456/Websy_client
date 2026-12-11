@@ -13,7 +13,7 @@ gsap.registerPlugin(ScrollTrigger);
 export default function MoveLimits() {
   const sectionRef = useRef<HTMLElement | null>(null);
   const imageRef = useRef<HTMLDivElement | null>(null);
-  const inView = useInViewGate(sectionRef, { threshold: 0.2, once: false });
+  const inView = useInViewGate(sectionRef, { threshold: 0, once: false });
 
   useEffect(() => {
     const ctx = gsap.context(() => {

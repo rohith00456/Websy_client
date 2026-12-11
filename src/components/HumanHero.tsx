@@ -38,7 +38,7 @@ export default function HumanHero() {
   const athleteRef = useRef<HTMLDivElement | null>(null);
   const relightRef = useRef<HTMLDivElement | null>(null);
   const trailCanvasRef = useRef<HTMLCanvasElement | null>(null);
-  const inView = useInViewGate(sectionRef, { threshold: 0.15, once: true });
+  const inView = useInViewGate(sectionRef, { threshold: 0, once: true });
 
   useEffect(() => {
     const section = sectionRef.current;
@@ -169,9 +169,9 @@ export default function HumanHero() {
     <section
       id="hero"
       ref={sectionRef}
-      className="relative flex min-h-screen w-full items-center overflow-hidden bg-[#FEFAE0] pt-24 pb-16 lg:py-0"
+      className="relative flex min-h-screen w-full items-center overflow-hidden bg-[#FEFAE0] pt-24 pb-14 lg:py-0"
     >
-      {/* Animated Marching-Squares Contour Backdrop in soft olive-espresso */}
+      {/* Animated Marching-Squares Contour Backdrop */}
       <ContourBackdrop
         lineColor="rgba(31, 36, 27, 0.075)"
         lineWidth={1.15}
@@ -209,30 +209,30 @@ export default function HumanHero() {
         </span>
       </div>
 
-      <div className="relative z-20 mx-auto grid w-full max-w-7xl grid-cols-1 items-center gap-10 px-6 lg:min-h-screen lg:grid-cols-12 lg:gap-0 lg:px-10">
+      <div className="relative z-20 mx-auto grid w-full max-w-7xl grid-cols-1 items-center gap-10 px-5 sm:px-6 lg:min-h-screen lg:grid-cols-12 lg:gap-0 lg:px-10">
         {/* Left-side Editorial Content */}
         <div className="relative z-20 flex flex-col items-start lg:col-span-6 lg:py-24">
           <div className="mb-5 inline-flex items-center gap-2.5 border border-[#CCD5AE] bg-[#E9EDC9] px-3.5 py-1.5">
-            <span className="h-1.5 w-1.5 rounded-full bg-[#D4A373]" />
+            <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-[#D4A373]" />
             <SpringText
               text={HERO_EDITABLE_CONTENT.eyebrow}
               by="letter"
-              stagger={18}
-              delay={120}
+              stagger={16}
+              delay={60}
               config={SPRINGS.TYPE}
               active={inView}
               mode="once"
-              gapEm={0.18}
-              className="text-[11px] font-bold uppercase tracking-[0.26em] text-[#1F241B]"
+              gapEm={0.16}
+              className="text-[10px] font-bold uppercase tracking-[0.22em] text-[#1F241B] sm:text-[11px]"
             />
           </div>
 
-          <h2 className="font-display text-6xl uppercase leading-[0.92] tracking-tight text-[#1F241B] sm:text-7xl xl:text-[5.5rem]">
+          <h2 className="font-display text-[3.25rem] uppercase leading-[0.92] tracking-tight text-[#1F241B] sm:text-7xl xl:text-[5.5rem]">
             <SpringText
               text={HERO_EDITABLE_CONTENT.headingLine1}
               by="word"
-              stagger={110}
-              delay={180}
+              stagger={90}
+              delay={120}
               config={SPRINGS.REVEAL}
               active={inView}
               mode="once"
@@ -241,8 +241,8 @@ export default function HumanHero() {
             <SpringText
               text={HERO_EDITABLE_CONTENT.headingLine2}
               by="word"
-              stagger={110}
-              delay={380}
+              stagger={90}
+              delay={280}
               config={SPRINGS.REVEAL}
               active={inView}
               mode="once"
@@ -254,17 +254,17 @@ export default function HumanHero() {
           <SpringText
             text={HERO_EDITABLE_CONTENT.description}
             by="word"
-            stagger={30}
-            delay={560}
+            stagger={24}
+            delay={420}
             config={SPRINGS.COPY_FAST}
             active={inView}
             mode="once"
-            gapEm={0.24}
+            gapEm={0.22}
             as="p"
-            className="mt-6 max-w-md text-base leading-relaxed text-[#1F241B]/75 sm:text-lg"
+            className="mt-5 max-w-md text-sm leading-relaxed text-[#1F241B]/75 sm:mt-6 sm:text-lg"
           />
 
-          <div className="mt-8 flex flex-wrap items-center gap-6">
+          <div className="mt-7 flex flex-wrap items-center gap-5 sm:mt-8 sm:gap-6">
             <ChamferButton href="#membership" accent="bronze">
               {HERO_EDITABLE_CONTENT.ctaLabel}
             </ChamferButton>
@@ -278,20 +278,20 @@ export default function HumanHero() {
           </div>
         </div>
 
-        {/* Center-Right Human Model inside sculpted warm-arch studio portal + Floating Glass Cards */}
-        <div className="relative flex min-h-[540px] items-end justify-center sm:min-h-[640px] lg:col-span-6 lg:min-h-screen">
+        {/* Center-Right Human Model + Responsive Cards */}
+        <div className="relative flex flex-col items-center gap-5 lg:col-span-6 lg:min-h-screen lg:justify-end">
+          {/* Athlete Studio Arch — sized cleanly for mobile and desktop */}
           <div
             ref={athleteRef}
-            className="relative flex h-full w-full items-end justify-center will-change-transform lg:justify-end"
+            className="relative flex w-full items-end justify-center will-change-transform lg:h-full lg:justify-center"
           >
-            <div className="relative h-[500px] w-full max-w-[480px] overflow-hidden rounded-t-[240px] border border-[#D4A373]/40 bg-[#141712] shadow-[0_32px_64px_-16px_rgba(31,36,27,0.22)] sm:h-[600px] lg:h-[82vh] lg:max-w-[540px]">
+            <div className="relative h-[380px] w-full max-w-[360px] overflow-hidden rounded-t-[200px] border border-[#D4A373]/40 bg-[#141712] shadow-[0_32px_64px_-16px_rgba(31,36,27,0.22)] sm:h-[460px] sm:max-w-[420px] lg:h-[82vh] lg:max-w-[460px]">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
                 src="/images/hero-athlete.jpg"
                 alt="WELFIT GYM muscular athlete wearing a dark gym vest"
                 className="h-full w-full object-cover object-top contrast-105"
               />
-              {/* Warm sage/bronze rim tint and bottom fade into sand/ivory */}
               <div
                 aria-hidden="true"
                 className="pointer-events-none absolute inset-0"
@@ -302,13 +302,74 @@ export default function HumanHero() {
               />
               <div
                 aria-hidden="true"
-                className="pointer-events-none absolute inset-x-0 bottom-0 h-32 bg-gradient-to-t from-[#141712] via-[#141712]/55 to-transparent"
+                className="pointer-events-none absolute inset-x-0 bottom-0 h-28 bg-gradient-to-t from-[#141712] via-[#141712]/55 to-transparent"
               />
             </div>
           </div>
 
-          {/* Right-side Floating Bracket Glass Card (+50K placeholder) */}
-          <div className="glass-light animate-float-slow absolute right-0 top-8 z-30 max-w-[245px] p-5 shadow-xl sm:right-4 sm:top-16 lg:right-0 lg:top-28">
+          {/* Mobile & Tablet (< lg): clean side-by-side / stacked flow below arch so 100% of every card is visible without clipping or overlapping the face */}
+          <div className="grid w-full grid-cols-1 gap-4 sm:grid-cols-2 lg:hidden">
+            <div className="glass-light relative p-5 shadow-lg">
+              <BracketCorners />
+              <div className="flex items-center -space-x-2.5">
+                {HERO_EDITABLE_CONTENT.avatars.map((src, idx) => (
+                  <div
+                    key={src}
+                    className="h-9 w-9 overflow-hidden rounded-full border-2 border-[#FEFAE0] bg-[#E9EDC9]"
+                  >
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img
+                      src={src}
+                      alt={`WELFIT athlete profile ${idx + 1}`}
+                      className="h-full w-full object-cover"
+                    />
+                  </div>
+                ))}
+                <span className="flex h-9 w-9 items-center justify-center rounded-full border-2 border-[#FEFAE0] bg-[#D4A373] text-[10px] font-extrabold text-[#1F241B]">
+                  WF
+                </span>
+              </div>
+
+              <div className="mt-4">
+                <SpringText
+                  text={HERO_EDITABLE_CONTENT.communityCounterPlaceholder}
+                  by="letter"
+                  stagger={26}
+                  delay={300}
+                  config={SPRINGS.FIGURE}
+                  active={inView}
+                  mode="once"
+                  gapEm={0.02}
+                  className="font-display text-3xl tracking-tight text-[#1F241B]"
+                />
+                <p className="mt-1 text-[10px] font-semibold uppercase tracking-[0.2em] text-[#1F241B]/75">
+                  {HERO_EDITABLE_CONTENT.communityLabel}
+                </p>
+                <p className="mt-1.5 text-[9px] uppercase tracking-[0.18em] text-[#1F241B]/45">
+                  {HERO_EDITABLE_CONTENT.communityNote}
+                </p>
+              </div>
+            </div>
+
+            <div className="glass-light relative flex flex-col justify-center border-l-2 border-l-[#D4A373] p-5 shadow-lg">
+              <BracketCorners />
+              <div className="mb-2 flex items-center gap-2 text-[#9C6B3B]">
+                <ShieldCheck className="h-4 w-4 shrink-0" />
+                <span className="text-[10px] font-bold uppercase tracking-[0.24em]">
+                  PERFORMANCE STANDARD
+                </span>
+              </div>
+              <p className="font-condensed text-xl tracking-[0.08em] text-[#1F241B]">
+                {HERO_EDITABLE_CONTENT.strategyHeading}
+              </p>
+              <p className="mt-1 text-xs leading-relaxed tracking-wide text-[#1F241B]/70">
+                {HERO_EDITABLE_CONTENT.strategyBody}
+              </p>
+            </div>
+          </div>
+
+          {/* Desktop (lg+): Floating Bracket Cards positioned cleanly off the athlete's face */}
+          <div className="glass-light animate-float-slow absolute right-0 top-24 z-30 hidden max-w-[235px] p-5 shadow-xl lg:block xl:-right-2">
             <BracketCorners />
             <div className="flex items-center -space-x-2.5">
               {HERO_EDITABLE_CONTENT.avatars.map((src, idx) => (
@@ -334,7 +395,7 @@ export default function HumanHero() {
                 text={HERO_EDITABLE_CONTENT.communityCounterPlaceholder}
                 by="letter"
                 stagger={26}
-                delay={450}
+                delay={360}
                 config={SPRINGS.FIGURE}
                 active={inView}
                 mode="once"
@@ -350,8 +411,7 @@ export default function HumanHero() {
             </div>
           </div>
 
-          {/* Left-bottom Floating Bracket Card */}
-          <div className="glass-light absolute bottom-4 left-0 z-30 max-w-[270px] border-l-2 border-l-[#D4A373] p-4 shadow-xl sm:bottom-10 sm:left-2 lg:-left-16 lg:bottom-14">
+          <div className="glass-light absolute -left-14 bottom-12 z-30 hidden max-w-[265px] border-l-2 border-l-[#D4A373] p-4 shadow-xl lg:block">
             <BracketCorners />
             <div className="mb-2 flex items-center gap-2 text-[#9C6B3B]">
               <ShieldCheck className="h-4 w-4" />

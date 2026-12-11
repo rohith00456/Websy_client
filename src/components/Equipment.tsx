@@ -10,7 +10,7 @@ import { SPRINGS, useInViewGate } from "@/lib/motion";
 export default function Equipment() {
   const sectionRef = useRef<HTMLElement | null>(null);
   const [selectedIndex, setSelectedIndex] = useState(0);
-  const inView = useInViewGate(sectionRef, { threshold: 0.15, once: false });
+  const inView = useInViewGate(sectionRef, { threshold: 0, once: false });
   const current = EQUIPMENT_DATA[selectedIndex];
 
   return (

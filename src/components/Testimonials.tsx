@@ -88,10 +88,10 @@ const REVIEWS: ReviewCard[] = [
 ];
 
 const STACK_OFFSETS = [
-  { rotate: -2.2, x: 0, y: 0, scale: 1 },
-  { rotate: 4.5, x: 14, y: 10, scale: 0.96 },
-  { rotate: -5.5, x: -10, y: 18, scale: 0.92 },
-  { rotate: 2.8, x: 8, y: 26, scale: 0.88 },
+  { rotate: -1.8, x: 0, y: 0, scale: 1 },
+  { rotate: 3.5, x: 8, y: 10, scale: 0.96 },
+  { rotate: -4.2, x: -6, y: 18, scale: 0.92 },
+  { rotate: 2.2, x: 5, y: 24, scale: 0.88 },
 ];
 
 export default function Testimonials() {
@@ -149,8 +149,8 @@ export default function Testimonials() {
         </div>
 
         {/* Center Column: Interactive Stacked Review Card Deck */}
-        <div className="flex items-center justify-center py-6 lg:col-span-4">
-          <div className="relative h-[400px] w-full max-w-[330px] sm:h-[420px]">
+        <div className="flex items-center justify-center px-2 py-6 lg:col-span-4 lg:px-0">
+          <div className="relative h-[370px] w-full max-w-[295px] sm:h-[420px] sm:max-w-[330px]">
             {REVIEWS.map((review, index) => {
               const offsetPos =
                 (index - activeIndex + REVIEWS.length) % REVIEWS.length;
