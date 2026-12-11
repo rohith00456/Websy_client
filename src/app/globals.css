@@ -1,0 +1,90 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --bg-ivory: #fefae0;
+  --bg-sage: #e9edc9;
+  --bg-olive: #ccd5ae;
+  --bg-sand: #faedcd;
+  --accent-bronze: #d4a373;
+  --accent-bronze-dark: #9c6b3b;
+  --ink-espresso: #1f241b;
+}
+
+html {
+  background-color: #fefae0;
+  color: #1f241b;
+  overflow-x: clip;
+}
+
+body {
+  background-color: #fefae0;
+  color: #1f241b;
+  overflow-x: clip;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+::selection {
+  background-color: #d4a373;
+  color: #fefae0;
+}
+
+.athlete-blend-mask {
+  -webkit-mask-image: radial-gradient(
+    ellipse 82% 90% at 50% 44%,
+    rgba(0, 0, 0, 1) 56%,
+    rgba(0, 0, 0, 0.88) 74%,
+    rgba(0, 0, 0, 0) 98%
+  );
+  mask-image: radial-gradient(
+    ellipse 82% 90% at 50% 44%,
+    rgba(0, 0, 0, 1) 56%,
+    rgba(0, 0, 0, 0.88) 74%,
+    rgba(0, 0, 0, 0) 98%
+  );
+}
+
+.text-stroke-dark {
+  -webkit-text-stroke: 1.5px rgba(31, 36, 27, 0.28);
+  color: transparent;
+}
+
+.text-stroke-white {
+  -webkit-text-stroke: 1.5px rgba(31, 36, 27, 0.28);
+  color: transparent;
+}
+
+/* Warm frosted glass card on light palette */
+.glass-light {
+  background: linear-gradient(
+    135deg,
+    rgba(254, 250, 224, 0.88) 0%,
+    rgba(250, 237, 205, 0.92) 100%
+  );
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  border: 1px solid rgba(212, 163, 115, 0.45);
+}
+
+.marquee-track:hover {
+  animation-play-state: paused;
+}
+
+::-webkit-scrollbar {
+  width: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: #fefae0;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #ccd5ae;
+  border-radius: 9999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #d4a373;
+}
