@@ -33,7 +33,6 @@ export default function StickyStack({ layers }: StickyStackProps) {
 
           if (!isDesktop) {
             inner.style.transform = "";
-            inner.style.willChange = "";
             inner.style.visibility = "visible";
             shade.style.opacity = "0";
             continue;
@@ -43,16 +42,15 @@ export default function StickyStack({ layers }: StickyStackProps) {
             1,
             Math.max(0, 1 - next.getBoundingClientRect().top / view)
           );
+          const easedP = p * p * (3 - 2 * p);
           const shrink = 1 - RECEDE_SCALE;
           if (p > 0) {
-            const s = (1 - shrink * p).toFixed(4);
+            const s = (1 - shrink * easedP).toFixed(4);
             inner.style.transform = `scale3d(${s}, ${s}, 1)`;
-            inner.style.willChange = "transform";
           } else {
-            inner.style.transform = "";
-            inner.style.willChange = "";
+            inner.style.transform = "scale3d(1, 1, 1)";
           }
-          shade.style.opacity = `${(RECEDE_SHADE * p).toFixed(4)}`;
+          shade.style.opacity = `${(RECEDE_SHADE * easedP).toFixed(4)}`;
           inner.style.visibility = p >= 1 ? "hidden" : "visible";
         }
       },
@@ -79,6 +77,7 @@ export default function StickyStack({ layers }: StickyStackProps) {
               ref={(el) => {
                 innerRefs.current[index] = el;
               }}
+              className="lg:will-change-transform"
               style={{ transformOrigin: "center" }}
             >
               {node}

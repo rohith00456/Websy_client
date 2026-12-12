@@ -222,7 +222,7 @@ export const MEMBERSHIP_PLANS: MembershipPlan[] = [
     id: "monthly",
     name: "Monthly Membership",
     cadence: "FLEXIBLE MONTHLY ACCESS",
-    pricePlaceholder: "$[XX] / MO",
+    pricePlaceholder: "₹2,500 / MO",
     summary:
       "Full floor access with zero long-term lock-in. Ideal for testing your training cadence at WELFIT GYM.",
     perks: [
@@ -235,7 +235,7 @@ export const MEMBERSHIP_PLANS: MembershipPlan[] = [
     id: "quarterly",
     name: "Quarterly Membership",
     cadence: "90-DAY TRAINING BLOCK",
-    pricePlaceholder: "$[XXX] / QTR",
+    pricePlaceholder: "₹10,000 / QTR",
     summary:
       "Built around a structured 12-week transformation cycle with full facility and conditioning bay access.",
     perks: [
@@ -248,7 +248,7 @@ export const MEMBERSHIP_PLANS: MembershipPlan[] = [
     id: "annual",
     name: "Annual Membership",
     cadence: "FULL YEAR COMMITMENT",
-    pricePlaceholder: "$[XXXX] / YR",
+    pricePlaceholder: "₹15,000 / YR",
     badge: "MOST POPULAR TIER",
     featured: true,
     summary:
@@ -263,7 +263,7 @@ export const MEMBERSHIP_PLANS: MembershipPlan[] = [
     id: "personal-training",
     name: "Personal Training",
     cadence: "1-ON-1 COACHING PACKAGES",
-    pricePlaceholder: "$[XX] / SESSION",
+    pricePlaceholder: "₹5,000 / SESSION",
     summary:
       "Bespoke programming, live form coaching, and progress tracking with a dedicated WELFIT performance coach.",
     perks: [

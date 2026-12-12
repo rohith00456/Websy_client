@@ -73,11 +73,18 @@ export default function Membership() {
                 </h3>
 
                 <div className="mt-6 border-y border-[#1F241B]/12 py-5">
-                  <span className="font-display text-4xl tracking-tight text-[#9C6B3B]">
-                    {plan.pricePlaceholder}
+                  <span className="inline-flex items-baseline gap-1 font-display text-4xl tracking-tight text-[#9C6B3B]">
+                    {plan.pricePlaceholder.startsWith("₹") ? (
+                      <>
+                        <span className="font-sans text-3xl font-extrabold">₹</span>
+                        <span>{plan.pricePlaceholder.slice(1)}</span>
+                      </>
+                    ) : (
+                      plan.pricePlaceholder
+                    )}
                   </span>
                   <span className="mt-1 block text-[10px] uppercase tracking-[0.22em] text-[#1F241B]/45">
-                    Editable Pricing Placeholder
+                    Standard Membership Rate
                   </span>
                 </div>
 
