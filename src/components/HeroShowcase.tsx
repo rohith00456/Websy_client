@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { motion } from "framer-motion";
 import { ShieldCheck } from "lucide-react";
 import { HERO_EDITABLE_CONTENT } from "@/data/siteContent";
 import ContourBackdrop from "@/components/ContourBackdrop";
@@ -43,7 +44,7 @@ export default function HeroShowcase() {
   const [revealed, setRevealed] = useState(false);
   const [counterVal, setCounterVal] = useState(0);
 
-  // Trigger smooth reveal when section approaches or enters viewport
+  // Trigger reveal reliably as soon as section enters or approaches viewport
   useEffect(() => {
     const el = sectionRef.current;
     if (!el) return;
@@ -51,7 +52,7 @@ export default function HeroShowcase() {
     const checkVisible = () => {
       const rect = el.getBoundingClientRect();
       const vh = window.innerHeight || 1;
-      if (rect.top < vh * 0.88 && rect.bottom > 0) {
+      if (rect.top < vh * 0.94 && rect.bottom > 0) {
         setRevealed(true);
       }
     };
@@ -66,7 +67,7 @@ export default function HeroShowcase() {
           }
         }
       },
-      { rootMargin: "0px 0px -10% 0px", threshold: 0.02 }
+      { rootMargin: "0px 0px 8% 0px", threshold: 0.01 }
     );
     io.observe(el);
     window.addEventListener("scroll", checkVisible, { passive: true });
@@ -81,7 +82,7 @@ export default function HeroShowcase() {
     if (!revealed) return;
     let rafId: number | null = null;
     const start = performance.now();
-    const duration = 1150;
+    const duration = 1100;
 
     const step = (now: number) => {
       const t = Math.min(1, (now - start) / duration);
@@ -97,7 +98,7 @@ export default function HeroShowcase() {
     };
   }, [revealed]);
 
-  // Smooth frame-rate-independent pointer parallax, floating card breath (desktop + mobile), and trail
+  // Desktop pointer parallax & trail (mobile cards use dedicated Framer Motion GPU transitions)
   useEffect(() => {
     const section = sectionRef.current;
     const trailCanvas = trailCanvasRef.current;
@@ -111,17 +112,17 @@ export default function HeroShowcase() {
     const last = { x: 0, y: 0 };
     let pace = 0;
 
-    const TRAIL_COUNT = coarse ? 14 : 32;
+    const TRAIL_COUNT = 32;
     const trail = Array.from({ length: TRAIL_COUNT }, () => ({ x: 0, y: 0 }));
 
     let width = section.clientWidth;
     let height = section.clientHeight;
-    let dpr = Math.min(window.devicePixelRatio || 1, coarse ? 1 : 1.5);
+    let dpr = Math.min(window.devicePixelRatio || 1, 1.5);
 
     const resize = () => {
       width = section.clientWidth;
       height = section.clientHeight;
-      dpr = Math.min(window.devicePixelRatio || 1, coarse ? 1 : 1.5);
+      dpr = Math.min(window.devicePixelRatio || 1, 1.5);
       trailCanvas.width = Math.max(1, Math.floor(width * dpr));
       trailCanvas.height = Math.max(1, Math.floor(height * dpr));
     };
@@ -168,13 +169,13 @@ export default function HeroShowcase() {
     const startTime = performance.now();
     const unsub = subscribeTicker(
       (now, dt) => {
-        if (reduced) return;
+        if (reduced || coarse) return;
         if (!inView && tail <= 0) return;
         if (!inView) tail -= 1;
+
         const dtSec = Math.min(0.05, Math.max(0.001, dt / 1000));
         const t = (now - startTime) / 1000;
 
-        // Gentle ambient float on mobile/idle; crisp cursor follow on desktop
         const targetX = pointer.seen ? pointer.x : Math.sin(t * 0.55) * 0.16;
         const targetY = pointer.seen ? pointer.y : Math.cos(t * 0.45) * 0.12;
         const follow = 1 - Math.pow(0.0015, dtSec);
@@ -189,24 +190,23 @@ export default function HeroShowcase() {
         last.y = smoothed.y;
 
         if (athleteRef.current) {
-          const tx = smoothed.x * (coarse ? 5 : 13);
-          const ty = smoothed.y * (coarse ? 4 : 9);
-          const rotY = smoothed.x * (coarse ? 1.1 : 2.2);
-          const rotX = -smoothed.y * (coarse ? 1.1 : 2.2);
+          const tx = smoothed.x * 13;
+          const ty = smoothed.y * 9;
+          const rotY = smoothed.x * 2.2;
+          const rotX = -smoothed.y * 2.2;
           athleteRef.current.style.transform = `perspective(1200px) translate3d(${tx.toFixed(2)}px, ${ty.toFixed(2)}px, 0) rotateX(${rotX.toFixed(2)}deg) rotateY(${rotY.toFixed(2)}deg)`;
         }
 
-        // Foreground bracket cards float on staggered multi-depth planes (desktop & mobile)
         if (cardTopRef.current) {
-          const floatY = Math.sin(t * 1.15) * (coarse ? 4.5 : 6);
-          const tx = smoothed.x * (coarse ? 7 : 22);
-          const ty = smoothed.y * (coarse ? 5 : 14) + floatY;
+          const floatY = Math.sin(t * 1.15) * 6;
+          const tx = smoothed.x * 22;
+          const ty = smoothed.y * 14 + floatY;
           cardTopRef.current.style.transform = `translate3d(${tx.toFixed(2)}px, ${ty.toFixed(2)}px, 0)`;
         }
         if (cardBottomRef.current) {
-          const floatY = Math.cos(t * 1.05 + 0.8) * (coarse ? 4 : 5.5);
-          const tx = smoothed.x * (coarse ? 6 : 18);
-          const ty = smoothed.y * (coarse ? 4 : 12) + floatY;
+          const floatY = Math.cos(t * 1.05 + 0.8) * 5.5;
+          const tx = smoothed.x * 18;
+          const ty = smoothed.y * 12 + floatY;
           cardBottomRef.current.style.transform = `translate3d(${tx.toFixed(2)}px, ${ty.toFixed(2)}px, 0)`;
         }
 
@@ -219,7 +219,7 @@ export default function HeroShowcase() {
           relightRef.current.style.background = `radial-gradient(circle at ${lx.toFixed(1)}% ${ly.toFixed(1)}%, rgba(212,163,115,0.28) 0%, rgba(204,213,174,0.22) 34%, rgba(254,250,224,0) 70%)`;
         }
 
-        if (ctx && !coarse && pointer.seen) {
+        if (ctx && pointer.seen) {
           const px = (smoothed.x * 0.5 + 0.5) * width;
           const py = (smoothed.y * 0.5 + 0.5) * height;
           trail.pop();
@@ -246,7 +246,7 @@ export default function HeroShowcase() {
           }
         }
       },
-      () => (coarse ? 1000 / 30 - 2 : 0)
+      () => 0
     );
 
     return () => {
@@ -263,7 +263,7 @@ export default function HeroShowcase() {
     <section
       id="showcase"
       ref={sectionRef}
-      className="relative flex min-h-[100svh] w-full items-center overflow-hidden border-t border-[#1F241B]/10 bg-[#FEFAE0] pt-16 pb-10 sm:pt-20 sm:pb-14 lg:py-0"
+      className="relative flex min-h-screen w-full items-center overflow-hidden border-t border-[#1F241B]/10 bg-[#FEFAE0] pt-20 pb-14 lg:py-0"
     >
       {/* Animated Marching-Squares Contour Backdrop */}
       <ContourBackdrop
@@ -285,11 +285,11 @@ export default function HeroShowcase() {
         }}
       />
 
-      {/* Liquid cursor trail canvas */}
+      {/* Liquid cursor trail canvas (desktop) */}
       <canvas
         ref={trailCanvasRef}
         aria-hidden="true"
-        className="pointer-events-none absolute inset-0 z-10 h-full w-full"
+        className="pointer-events-none absolute inset-0 z-10 hidden h-full w-full lg:block"
       />
 
       {/* Oversized low-opacity background typography behind human model */}
@@ -303,22 +303,22 @@ export default function HeroShowcase() {
         </span>
       </div>
 
-      <div className="relative z-20 mx-auto grid w-full max-w-7xl grid-cols-1 items-center gap-8 px-4 sm:px-6 lg:min-h-screen lg:grid-cols-12 lg:gap-0 lg:px-10">
+      <div className="relative z-20 mx-auto grid w-full max-w-7xl grid-cols-1 items-center gap-8 px-5 sm:px-6 lg:min-h-screen lg:grid-cols-12 lg:gap-0 lg:px-10">
         {/* Left-side Editorial Content */}
         <div className="relative z-20 flex flex-col items-start lg:col-span-6 lg:py-24">
           <div
-            className={`mb-3.5 inline-flex items-center gap-2 border border-[#CCD5AE] bg-[#E9EDC9] px-3 py-1 sm:mb-5 sm:gap-2.5 sm:px-3.5 sm:py-1.5 ${ease} ${
+            className={`mb-4 inline-flex items-center gap-2 border border-[#CCD5AE] bg-[#E9EDC9] px-3 py-1 sm:mb-5 sm:gap-2.5 sm:px-3.5 sm:py-1.5 ${ease} ${
               revealed ? "translate-y-0 opacity-100" : "translate-y-5 opacity-0"
             }`}
           >
             <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-[#D4A373]" />
-            <span className="text-[9px] font-bold uppercase tracking-[0.2em] text-[#1F241B] sm:text-[11px] sm:tracking-[0.22em]">
+            <span className="text-[10px] font-bold uppercase tracking-[0.2em] text-[#1F241B] sm:text-[11px] sm:tracking-[0.22em]">
               {HERO_EDITABLE_CONTENT.eyebrow}
             </span>
           </div>
 
           <h2
-            className={`font-display text-[2.75rem] uppercase leading-[0.9] tracking-tight text-[#1F241B] sm:text-7xl xl:text-[5.5rem] ${ease} delay-100 ${
+            className={`font-display text-[3rem] uppercase leading-[0.9] tracking-tight text-[#1F241B] sm:text-7xl xl:text-[5.5rem] ${ease} delay-100 ${
               revealed ? "translate-y-0 opacity-100" : "translate-y-7 opacity-0"
             }`}
           >
@@ -329,7 +329,7 @@ export default function HeroShowcase() {
           </h2>
 
           <p
-            className={`mt-3.5 max-w-md text-xs leading-relaxed text-[#1F241B]/75 sm:mt-6 sm:text-lg ${ease} delay-200 ${
+            className={`mt-4 max-w-md text-sm leading-relaxed text-[#1F241B]/75 sm:mt-6 sm:text-lg ${ease} delay-200 ${
               revealed ? "translate-y-0 opacity-100" : "translate-y-6 opacity-0"
             }`}
           >
@@ -337,7 +337,7 @@ export default function HeroShowcase() {
           </p>
 
           <div
-            className={`mt-5 flex flex-wrap items-center gap-4 sm:mt-8 sm:gap-6 ${ease} delay-300 ${
+            className={`mt-6 flex flex-wrap items-center gap-5 sm:mt-8 sm:gap-6 ${ease} delay-300 ${
               revealed ? "translate-y-0 opacity-100" : "translate-y-6 opacity-0"
             }`}
           >
@@ -347,123 +347,195 @@ export default function HeroShowcase() {
 
             <a
               href="#programs"
-              className="inline-flex items-center gap-2 border-b border-[#1F241B]/30 pb-1 text-[11px] font-semibold uppercase tracking-[0.2em] text-[#1F241B]/80 transition hover:border-[#D4A373] hover:text-[#9C6B3B] sm:text-xs sm:tracking-[0.22em]"
+              className="inline-flex items-center gap-2 border-b border-[#1F241B]/30 pb-1 text-xs font-semibold uppercase tracking-[0.22em] text-[#1F241B]/80 transition hover:border-[#D4A373] hover:text-[#9C6B3B]"
             >
               Explore Programs
             </a>
           </div>
         </div>
 
-        {/* Center-Right Human Model + Floating Bracket Cards (Unified on Mobile & Desktop!) */}
-        <div className="relative flex flex-col items-center lg:col-span-6 lg:min-h-screen lg:justify-end">
-          <div className="relative mx-auto w-full max-w-[360px] sm:max-w-[440px] lg:flex lg:h-full lg:max-w-none lg:items-end lg:justify-center">
-            {/* Athlete Studio Arch (shifted slightly left on narrow phones so right card frames beside the arch cleanly) */}
-            <div
-              className={`relative ml-2 mr-auto w-[250px] sm:mx-auto sm:w-[360px] lg:flex lg:h-full lg:w-full lg:items-end lg:justify-center ${ease} delay-150 ${
-                revealed
-                  ? "translate-y-0 scale-100 opacity-100"
-                  : "translate-y-10 scale-[0.96] opacity-0"
-              }`}
+        {/* Center-Right Human Model + Cards */}
+        <div className="relative flex flex-col items-center gap-5 lg:col-span-6 lg:min-h-screen lg:justify-end">
+          {/* Athlete Studio Arch */}
+          <div
+            className={`relative flex w-full items-end justify-center lg:h-full lg:justify-center ${ease} delay-150 ${
+              revealed
+                ? "translate-y-0 scale-100 opacity-100"
+                : "translate-y-8 scale-[0.96] opacity-0"
+            }`}
+          >
+            <div ref={athleteRef} className="w-full max-w-[330px] will-change-transform sm:max-w-[400px] lg:max-w-[460px]">
+              <div className="relative h-[370px] w-full overflow-hidden rounded-t-[180px] border border-[#D4A373]/40 bg-[#141712] shadow-[0_32px_64px_-16px_rgba(31,36,27,0.22)] sm:h-[450px] sm:rounded-t-[200px] lg:h-[82vh]">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src="/images/hero-athlete.jpg"
+                  alt="WELFIT GYM muscular athlete wearing a dark gym vest"
+                  className="h-full w-full object-cover object-top contrast-105"
+                />
+                <div
+                  aria-hidden="true"
+                  className="pointer-events-none absolute inset-0"
+                  style={{
+                    background:
+                      "radial-gradient(circle at 50% 20%, rgba(212,163,115,0.16) 0%, transparent 55%)",
+                  }}
+                />
+                <div
+                  aria-hidden="true"
+                  className="pointer-events-none absolute inset-x-0 bottom-0 h-28 bg-gradient-to-t from-[#141712] via-[#141712]/55 to-transparent"
+                />
+              </div>
+            </div>
+          </div>
+
+          {/* MOBILE ONLY (< lg): Smooth Framer Motion staggered card deck below arch (no face overlap, no rAF conflict) */}
+          <div className="grid w-full grid-cols-1 gap-4 sm:grid-cols-2 lg:hidden">
+            <motion.article
+              initial={{ opacity: 0, y: 30, scale: 0.96 }}
+              whileInView={{ opacity: 1, y: 0, scale: 1 }}
+              whileTap={{ scale: 0.985 }}
+              viewport={{ once: true, amount: 0.15 }}
+              transition={{ duration: 0.65, ease: [0.16, 1, 0.3, 1], delay: 0.05 }}
+              className="glass-light relative p-5 shadow-lg will-change-transform"
             >
-              <div ref={athleteRef} className="will-change-transform">
-                <div className="relative h-[340px] w-full overflow-hidden rounded-t-[160px] border border-[#D4A373]/40 bg-[#141712] shadow-[0_32px_64px_-16px_rgba(31,36,27,0.22)] sm:h-[450px] sm:rounded-t-[200px] lg:h-[82vh] lg:w-[440px] xl:w-[460px]">
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img
-                    src="/images/hero-athlete.jpg"
-                    alt="WELFIT GYM muscular athlete wearing a dark gym vest"
-                    className="h-full w-full object-cover object-top contrast-105"
-                  />
-                  <div
-                    aria-hidden="true"
-                    className="pointer-events-none absolute inset-0"
-                    style={{
-                      background:
-                        "radial-gradient(circle at 50% 20%, rgba(212,163,115,0.16) 0%, transparent 55%)",
+              <BracketCorners />
+              <div className="flex items-center -space-x-2.5">
+                {HERO_EDITABLE_CONTENT.avatars.map((src, idx) => (
+                  <motion.div
+                    key={src}
+                    initial={{ opacity: 0, scale: 0.7 }}
+                    whileInView={{ opacity: 1, scale: 1 }}
+                    viewport={{ once: true, amount: 0.15 }}
+                    transition={{
+                      duration: 0.45,
+                      ease: [0.16, 1, 0.3, 1],
+                      delay: 0.18 + idx * 0.07,
                     }}
-                  />
+                    className="h-9 w-9 overflow-hidden rounded-full border-2 border-[#FEFAE0] bg-[#E9EDC9]"
+                  >
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img
+                      src={src}
+                      alt={`WELFIT athlete profile ${idx + 1}`}
+                      className="h-full w-full object-cover"
+                    />
+                  </motion.div>
+                ))}
+                <span className="flex h-9 w-9 items-center justify-center rounded-full border-2 border-[#FEFAE0] bg-[#D4A373] text-[10px] font-extrabold text-[#1F241B]">
+                  WF
+                </span>
+              </div>
+
+              <div className="mt-4">
+                <p className="font-display text-3xl tracking-tight text-[#1F241B] tabular-nums">
+                  +{counterVal}K
+                </p>
+                <p className="mt-1 text-[10px] font-semibold uppercase tracking-[0.2em] text-[#1F241B]/75">
+                  {HERO_EDITABLE_CONTENT.communityLabel}
+                </p>
+                <p className="mt-1.5 text-[9px] uppercase tracking-[0.18em] text-[#1F241B]/45">
+                  {HERO_EDITABLE_CONTENT.communityNote}
+                </p>
+              </div>
+            </motion.article>
+
+            <motion.article
+              initial={{ opacity: 0, y: 30, scale: 0.96 }}
+              whileInView={{ opacity: 1, y: 0, scale: 1 }}
+              whileTap={{ scale: 0.985 }}
+              viewport={{ once: true, amount: 0.15 }}
+              transition={{ duration: 0.65, ease: [0.16, 1, 0.3, 1], delay: 0.16 }}
+              className="glass-light relative flex flex-col justify-center border-l-2 border-l-[#D4A373] p-5 shadow-lg will-change-transform"
+            >
+              <BracketCorners />
+              <div className="mb-2 flex items-center gap-2 text-[#9C6B3B]">
+                <ShieldCheck className="h-4 w-4 shrink-0" />
+                <span className="text-[10px] font-bold uppercase tracking-[0.24em]">
+                  PERFORMANCE STANDARD
+                </span>
+              </div>
+              <p className="font-condensed text-xl tracking-[0.08em] text-[#1F241B]">
+                {HERO_EDITABLE_CONTENT.strategyHeading}
+              </p>
+              <p className="mt-1 text-xs leading-relaxed tracking-wide text-[#1F241B]/70">
+                {HERO_EDITABLE_CONTENT.strategyBody}
+              </p>
+            </motion.article>
+          </div>
+
+          {/* DESKTOP (lg+): Unchanged floating multi-depth parallax bracket cards */}
+          <div
+            className={`absolute right-0 top-24 z-30 hidden max-w-[238px] lg:block xl:-right-2 ${ease} delay-300 ${
+              revealed
+                ? "translate-x-0 translate-y-0 scale-100 opacity-100"
+                : "translate-x-8 -translate-y-4 scale-95 opacity-0"
+            }`}
+          >
+            <div
+              ref={cardTopRef}
+              className="glass-light group relative p-5 shadow-xl transition-[box-shadow,border-color] duration-500 will-change-transform hover:border-[#D4A373] hover:shadow-[0_24px_48px_-12px_rgba(31,36,27,0.2)]"
+            >
+              <BracketCorners />
+              <div className="flex items-center -space-x-2.5">
+                {HERO_EDITABLE_CONTENT.avatars.map((src, idx) => (
                   <div
-                    aria-hidden="true"
-                    className="pointer-events-none absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-[#141712] via-[#141712]/55 to-transparent sm:h-28"
-                  />
-                </div>
+                    key={src}
+                    style={{ transitionDelay: `${340 + idx * 70}ms` }}
+                    className={`h-9 w-9 overflow-hidden rounded-full border-2 border-[#FEFAE0] bg-[#E9EDC9] transition-transform duration-500 group-hover:scale-105 ${
+                      revealed ? "scale-100" : "scale-75"
+                    }`}
+                  >
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img
+                      src={src}
+                      alt={`WELFIT athlete profile ${idx + 1}`}
+                      className="h-full w-full object-cover"
+                    />
+                  </div>
+                ))}
+                <span className="flex h-9 w-9 items-center justify-center rounded-full border-2 border-[#FEFAE0] bg-[#D4A373] text-[10px] font-extrabold text-[#1F241B] transition-transform duration-500 group-hover:scale-105">
+                  WF
+                </span>
               </div>
-            </div>
 
-            {/* Top-Right Floating Bracket Card (+50K Avatars) — visible on mobile & desktop */}
-            <div
-              className={`absolute -top-4 right-0 z-30 w-[158px] sm:top-6 sm:w-[215px] lg:right-0 lg:top-24 lg:w-[238px] xl:-right-2 ${ease} delay-300 ${
-                revealed
-                  ? "translate-x-0 translate-y-0 scale-100 opacity-100"
-                  : "translate-x-6 -translate-y-3 scale-95 opacity-0"
-              }`}
-            >
-              <div
-                ref={cardTopRef}
-                className="glass-light group relative p-3 shadow-xl transition-[box-shadow,border-color] duration-500 will-change-transform hover:border-[#D4A373] hover:shadow-[0_24px_48px_-12px_rgba(31,36,27,0.2)] sm:p-5"
-              >
-                <BracketCorners />
-                <div className="flex items-center -space-x-2">
-                  {HERO_EDITABLE_CONTENT.avatars.map((src, idx) => (
-                    <div
-                      key={src}
-                      style={{ transitionDelay: `${340 + idx * 70}ms` }}
-                      className={`h-7 w-7 overflow-hidden rounded-full border-2 border-[#FEFAE0] bg-[#E9EDC9] transition-transform duration-500 group-hover:scale-105 sm:h-9 sm:w-9 ${
-                        revealed ? "scale-100" : "scale-75"
-                      }`}
-                    >
-                      {/* eslint-disable-next-line @next/next/no-img-element */}
-                      <img
-                        src={src}
-                        alt={`WELFIT athlete profile ${idx + 1}`}
-                        className="h-full w-full object-cover"
-                      />
-                    </div>
-                  ))}
-                  <span className="flex h-7 w-7 items-center justify-center rounded-full border-2 border-[#FEFAE0] bg-[#D4A373] text-[9px] font-extrabold text-[#1F241B] transition-transform duration-500 group-hover:scale-105 sm:h-9 sm:w-9 sm:text-[10px]">
-                    WF
-                  </span>
-                </div>
-
-                <div className="mt-2.5 sm:mt-4">
-                  <p className="font-display text-2xl tracking-tight text-[#1F241B] tabular-nums sm:text-3xl">
-                    +{counterVal}K
-                  </p>
-                  <p className="mt-0.5 text-[8px] font-semibold uppercase tracking-[0.14em] text-[#1F241B]/75 sm:mt-1 sm:text-[10px] sm:tracking-[0.2em]">
-                    {HERO_EDITABLE_CONTENT.communityLabel}
-                  </p>
-                  <p className="mt-1 hidden text-[9px] uppercase tracking-[0.18em] text-[#1F241B]/45 sm:block">
-                    {HERO_EDITABLE_CONTENT.communityNote}
-                  </p>
-                </div>
-              </div>
-            </div>
-
-            {/* Bottom-Left Floating Bracket Card (PERFORMANCE STANDARD) — visible on mobile & desktop */}
-            <div
-              className={`absolute bottom-3 left-0 z-30 w-[185px] sm:bottom-6 sm:w-[235px] lg:-left-14 lg:bottom-12 lg:w-[265px] ${ease} delay-[420ms] ${
-                revealed
-                  ? "translate-x-0 translate-y-0 scale-100 opacity-100"
-                  : "-translate-x-6 translate-y-3 scale-95 opacity-0"
-              }`}
-            >
-              <div
-                ref={cardBottomRef}
-                className="glass-light group relative border-l-2 border-l-[#D4A373] p-3 shadow-xl transition-[box-shadow,border-color] duration-500 will-change-transform hover:border-[#D4A373] hover:shadow-[0_24px_48px_-12px_rgba(31,36,27,0.2)] sm:p-4"
-              >
-                <BracketCorners />
-                <div className="mb-1 flex items-center gap-1.5 text-[#9C6B3B] sm:mb-2 sm:gap-2">
-                  <ShieldCheck className="h-3.5 w-3.5 shrink-0 transition-transform duration-300 group-hover:scale-110 sm:h-4 sm:w-4" />
-                  <span className="text-[8px] font-bold uppercase tracking-[0.18em] sm:text-[10px] sm:tracking-[0.24em]">
-                    PERFORMANCE STANDARD
-                  </span>
-                </div>
-                <p className="font-condensed text-sm tracking-[0.06em] text-[#1F241B] sm:text-lg sm:tracking-[0.08em]">
-                  {HERO_EDITABLE_CONTENT.strategyHeading}
+              <div className="mt-4">
+                <p className="font-display text-3xl tracking-tight text-[#1F241B] tabular-nums">
+                  +{counterVal}K
                 </p>
-                <p className="mt-0.5 text-[9px] leading-snug tracking-wide text-[#1F241B]/70 sm:mt-1 sm:text-[11px] sm:leading-relaxed">
-                  {HERO_EDITABLE_CONTENT.strategyBody}
+                <p className="mt-1 text-[10px] font-semibold uppercase tracking-[0.2em] text-[#1F241B]/75">
+                  {HERO_EDITABLE_CONTENT.communityLabel}
+                </p>
+                <p className="mt-1.5 text-[9px] uppercase tracking-[0.18em] text-[#1F241B]/45">
+                  {HERO_EDITABLE_CONTENT.communityNote}
                 </p>
               </div>
+            </div>
+          </div>
+
+          <div
+            className={`absolute -left-14 bottom-12 z-30 hidden max-w-[265px] lg:block ${ease} delay-[420ms] ${
+              revealed
+                ? "translate-x-0 translate-y-0 scale-100 opacity-100"
+                : "-translate-x-8 translate-y-4 scale-95 opacity-0"
+            }`}
+          >
+            <div
+              ref={cardBottomRef}
+              className="glass-light group relative border-l-2 border-l-[#D4A373] p-4 shadow-xl transition-[box-shadow,border-color] duration-500 will-change-transform hover:border-[#D4A373] hover:shadow-[0_24px_48px_-12px_rgba(31,36,27,0.2)]"
+            >
+              <BracketCorners />
+              <div className="mb-2 flex items-center gap-2 text-[#9C6B3B]">
+                <ShieldCheck className="h-4 w-4 transition-transform duration-300 group-hover:scale-110" />
+                <span className="text-[10px] font-bold uppercase tracking-[0.24em]">
+                  PERFORMANCE STANDARD
+                </span>
+              </div>
+              <p className="font-condensed text-lg tracking-[0.08em] text-[#1F241B]">
+                {HERO_EDITABLE_CONTENT.strategyHeading}
+              </p>
+              <p className="mt-1 text-[11px] leading-relaxed tracking-wide text-[#1F241B]/70">
+                {HERO_EDITABLE_CONTENT.strategyBody}
+              </p>
             </div>
           </div>
         </div>

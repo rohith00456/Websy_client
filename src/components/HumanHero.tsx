@@ -4,7 +4,6 @@ import { useCallback, useEffect, useState } from "react";
 import { ArrowDown, ArrowRight, Dumbbell, Flame, MapPin, Menu, X } from "lucide-react";
 import ContourBackdrop from "@/components/ContourBackdrop";
 import HeroWebGLScene from "@/components/HeroWebGLScene";
-import HeroLoadingVeil from "@/components/HeroLoadingVeil";
 import { ensureLenis } from "@/lib/motion";
 
 const MASTHEAD_LINKS = [
@@ -40,42 +39,24 @@ function BracketCorners() {
 }
 
 export default function HumanHero() {
-  const [loadProgress, setLoadProgress] = useState(0);
   const [sceneReady, setSceneReady] = useState(false);
-  const [veilLifted, setVeilLifted] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
   useEffect(() => {
     ensureLenis();
   }, []);
 
-  const handleLoadProgress = useCallback((pct: number) => {
-    setLoadProgress(pct);
-  }, []);
+  const handleLoadProgress = useCallback(() => {}, []);
 
   const handleSceneReady = useCallback(() => {
     setSceneReady(true);
   }, []);
-
-  const handleVeilLifted = useCallback(() => {
-    setVeilLifted(true);
-  }, []);
-
-  const smoothIn =
-    "transition-[transform,opacity] duration-[900ms] ease-[cubic-bezier(0.16,1,0.3,1)]";
 
   return (
     <section
       id="hero"
       className="relative flex min-h-[100svh] w-full flex-col justify-between overflow-hidden bg-[#F4F4F0] text-[#1F241B] lg:h-screen lg:min-h-[720px]"
     >
-      {/* Opening Loading Veil — silhouette filling from top + 4px meter along foot */}
-      <HeroLoadingVeil
-        loadProgress={loadProgress}
-        sceneReady={sceneReady}
-        onLifted={handleVeilLifted}
-      />
-
       {/* Animated contour lines rolling across the whole block behind everything */}
       <ContourBackdrop
         lineColor="rgba(31, 36, 27, 0.085)"
@@ -85,13 +66,26 @@ export default function HumanHero() {
         scale={3.3}
       />
 
-      {/* Full-bleed WebGL Scene: depth-parallax portrait, normal-map relighting,
-          female athlete reveal, top-to-bottom cyan burn, liquid cursor/touch reveal,
-          striped backdrop shadow, and 3.1s wireframe scan */}
+      {/* Instant first-paint portrait placeholder until WebGL textures finish compiling */}
+      {!sceneReady && (
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 z-[5] flex items-end justify-center overflow-hidden"
+        >
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src="/images/hero-athlete-cutout.png"
+            alt=""
+            className="mb-[26svh] h-[60svh] w-auto object-contain object-bottom lg:mb-0 lg:h-[94vh]"
+          />
+        </div>
+      )}
+
+      {/* Full-bleed WebGL Scene */}
       <HeroWebGLScene
         onLoadProgress={handleLoadProgress}
         onSceneReady={handleSceneReady}
-        veilLifted={veilLifted}
+        veilLifted={sceneReady}
       />
 
       {/* Subtle top/bottom studio legibility scrims */}
@@ -105,11 +99,7 @@ export default function HumanHero() {
       />
 
       {/* 1) MASTHEAD */}
-      <header
-        className={`relative z-30 mx-auto flex w-full max-w-[1440px] items-center justify-between px-4 pt-4 sm:px-8 sm:pt-5 lg:px-12 lg:pt-6 ${smoothIn} ${
-          veilLifted ? "translate-y-0 opacity-100" : "-translate-y-3 opacity-0"
-        }`}
-      >
+      <header className="relative z-30 mx-auto flex w-full max-w-[1440px] items-center justify-between px-4 pt-4 sm:px-8 sm:pt-5 lg:px-12 lg:pt-6">
         <a href="#hero" className="group flex flex-col leading-none focus:outline-none">
           <span className="font-display text-lg uppercase tracking-[0.04em] text-[#1F241B] sm:text-xl">
             WELFIT<span className="text-[#9C6B3B]">01</span>
@@ -184,12 +174,7 @@ export default function HumanHero() {
       {/* 2) CENTER STAGE OVERLAY: 96PX NAME + META ROWS + TWO BRACKET-CORNERED PANELS */}
       <div className="relative z-20 mx-auto flex w-full max-w-[1440px] flex-1 flex-col justify-end px-4 pb-3 pt-[38svh] sm:px-8 sm:pb-6 sm:pt-[42svh] lg:flex-row lg:items-center lg:justify-between lg:px-12 lg:py-0">
         {/* Left Side: Athlete tag + 96px Name + Meta Rows */}
-        <div
-          className={`relative max-w-md lg:mt-6 ${smoothIn} delay-100 ${
-            veilLifted ? "translate-y-0 opacity-100" : "translate-y-6 opacity-0"
-          }`}
-        >
-          {/* Micro tag near portrait shoulder */}
+        <div className="relative max-w-md lg:mt-6">
           <div className="mb-1.5 flex items-center gap-2 lg:mb-2 lg:pl-[56%]">
             <span className="h-1.5 w-1.5 rounded-full bg-[#0891B2]" />
             <span className="text-[9px] font-semibold uppercase tracking-[0.22em] text-[#1F241B]/60 sm:text-[10px]">
@@ -202,7 +187,6 @@ export default function HumanHero() {
             <span className="block">ATHLETE</span>
           </h1>
 
-          {/* Meta Rows */}
           <ul className="mt-3 flex flex-wrap gap-x-4 gap-y-1.5 text-[10px] font-medium uppercase tracking-[0.14em] text-[#1F241B]/80 sm:mt-5 sm:block sm:space-y-2 sm:text-[11px] sm:tracking-[0.16em]">
             <li className="flex items-center gap-1.5 sm:gap-2.5">
               <MapPin className="h-3 w-3 shrink-0 text-[#9C6B3B] sm:h-3.5 sm:w-3.5" />
@@ -219,12 +203,8 @@ export default function HumanHero() {
           </ul>
         </div>
 
-        {/* Right Side: Two Bracket-Cornered Panels (side-by-side on mobile, stacked on desktop) */}
-        <div
-          className={`mt-3.5 grid grid-cols-2 gap-2.5 sm:mt-5 sm:gap-4 lg:mt-4 lg:flex lg:w-[244px] lg:flex-col lg:gap-6 ${smoothIn} delay-200 ${
-            veilLifted ? "translate-y-0 opacity-100" : "translate-y-6 opacity-0"
-          }`}
-        >
+        {/* Right Side: Two Bracket-Cornered Panels */}
+        <div className="mt-3.5 grid grid-cols-2 gap-2.5 sm:mt-5 sm:gap-4 lg:mt-4 lg:flex lg:w-[244px] lg:flex-col lg:gap-6">
           {/* Panel 1: NEXT SESSION */}
           <div className="relative bg-[#F4F4F0]/82 p-3 backdrop-blur-md transition-colors duration-300 hover:bg-[#F4F4F0]/95 sm:p-5">
             <BracketCorners />
@@ -245,7 +225,6 @@ export default function HumanHero() {
               DAILY 05:00 – 23:00
             </p>
 
-            {/* Minimalist vector arena floor circuit outline */}
             <svg
               viewBox="0 0 120 46"
               className="mt-2 h-7 w-16 text-[#1F241B]/80 sm:mt-3.5 sm:h-10 sm:w-24"
@@ -263,7 +242,7 @@ export default function HumanHero() {
             </svg>
           </div>
 
-          {/* Panel 2: SEASON / CLUB STATS */}
+          {/* Panel 2: CLUB STATS */}
           <div className="relative flex flex-col justify-between bg-[#F4F4F0]/82 p-3 backdrop-blur-md transition-colors duration-300 hover:bg-[#F4F4F0]/95 sm:p-5">
             <BracketCorners />
             <span className="block text-[8px] font-bold uppercase tracking-[0.2em] text-[#0891B2] sm:text-[9px] sm:tracking-[0.22em]">
@@ -301,11 +280,7 @@ export default function HumanHero() {
       </div>
 
       {/* 3) FOOTER ROW */}
-      <footer
-        className={`relative z-30 mx-auto flex w-full max-w-[1440px] flex-wrap items-center justify-between gap-2 border-t border-[#1F241B]/10 px-4 py-3 text-[9px] font-semibold uppercase tracking-[0.16em] text-[#1F241B]/65 sm:px-8 sm:py-3.5 sm:text-[10px] sm:tracking-[0.2em] lg:px-12 ${smoothIn} delay-300 ${
-          veilLifted ? "translate-y-0 opacity-100" : "translate-y-3 opacity-0"
-        }`}
-      >
+      <footer className="relative z-30 mx-auto flex w-full max-w-[1440px] flex-wrap items-center justify-between gap-2 border-t border-[#1F241B]/10 px-4 py-3 text-[9px] font-semibold uppercase tracking-[0.16em] text-[#1F241B]/65 sm:px-8 sm:py-3.5 sm:text-[10px] sm:tracking-[0.2em] lg:px-12">
         <div className="flex items-center gap-2">
           <span className="inline-block h-1.5 w-1.5 rounded-full bg-[#D4A373]" />
           <span className="hidden sm:inline">01 // TRAIN SMARTER. LIVE STRONGER.</span>
